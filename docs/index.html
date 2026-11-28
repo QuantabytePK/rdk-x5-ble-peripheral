@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bluetooth LE peripheral for the RDK X5: talk to it from a phone | QuantaByte</title>
+<meta name="description" content="Turn the D-Robotics RDK X5 into a Bluetooth Low Energy device a phone can connect to: read values, subscribe to updates, send signed commands. Small Python library, nothing to install, by QuantaByte.">
+<meta name="author" content="Malik Zohaib Mustafa">
+<link rel="canonical" href="https://quantabytepk.github.io/rdk-x5-ble-peripheral/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="QuantaByte">
+<meta property="og:title" content="Bluetooth LE peripheral for the RDK X5">
+<meta property="og:description" content="Let a phone talk to your RDK X5 over Bluetooth, no Wi-Fi needed. Open source, by QuantaByte.">
+<meta property="og:url" content="https://quantabytepk.github.io/rdk-x5-ble-peripheral/"><meta property="og:image" content="https://quantabytepk.github.io/rdk-x5-ble-peripheral/og.png?v=2">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"SoftwareSourceCode","name":"rdk-x5-ble-peripheral","description":"Bluetooth Low Energy GATT peripheral library for the D-Robotics RDK X5",
+  "codeRepository":"https://github.com/QuantabytePK/rdk-x5-ble-peripheral","license":"https://www.gnu.org/licenses/old-licenses/gpl-2.0.html","programmingLanguage":"Python",
+  "author":{"@type":"Person","name":"Malik Zohaib Mustafa","url":"https://quantabyte.org/connect/malikzohaibmustafa"},
+  "publisher":{"@type":"Organization","name":"QuantaByte","url":"https://quantabyte.org","sameAs":["https://www.linkedin.com/company/quantabyte.org"]}},
+ {"@type":"FAQPage","mainEntity":[
+  {"@type":"Question","name":"Can a phone connect to the RDK X5 over Bluetooth?","acceptedAnswer":{"@type":"Answer","text":"Yes. With rdk_ble the X5 advertises as a Bluetooth Low Energy device; phones can read values, subscribe to updates and send commands, with no Wi-Fi."}}]}
+]}
+</script>
+<style>
+:root{--bg:#f6f8f7;--surface:#fff;--fg:#14201a;--muted:#55635c;--line:#e2e8e4;--accent:#1f7a4d;--accent-ink:#fff;--soft:#e8f3ed;--code:#eef2f0}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1411;--surface:#161e1a;--fg:#e6ece8;--muted:#9aa8a0;--line:#25302a;--accent:#5fcf93;--accent-ink:#0e1411;--soft:#1a2b22;--code:#1c2520}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:18px 0;gap:12px;flex-wrap:wrap}
+nav .brand{font-weight:700;text-decoration:none;color:var(--fg)}
+nav .links a{margin-left:18px;text-decoration:none;color:var(--muted);font-weight:500}
+.hero{padding:48px 0 32px}
+.pill{display:inline-block;background:var(--soft);color:var(--accent);font-weight:700;font-size:.8rem;letter-spacing:.06em;padding:5px 12px;border-radius:99px}
+h1{font-size:clamp(2rem,5vw,3.1rem);line-height:1.12;margin:16px 0 14px;letter-spacing:-.02em}
+.lead{font-size:1.15rem;color:var(--muted);max-width:720px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:10px;font-weight:600;text-decoration:none;border:1px solid var(--line);color:var(--fg);background:var(--surface)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.hero img{width:100%;border-radius:16px;margin-top:36px;border:1px solid var(--line)}
+section{padding:36px 0}
+h2{font-size:1.6rem;margin:0 0 18px;letter-spacing:-.01em}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
+.card h3{margin:0 0 6px;font-size:1.05rem}
+.card p{margin:0;color:var(--muted);font-size:.95rem}
+.ok{color:var(--accent);font-weight:700}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+td{padding:12px 16px;border-top:1px solid var(--line);vertical-align:top}
+tr:first-child td{border-top:none}
+pre{background:var(--code);padding:16px;border-radius:12px;overflow-x:auto;font-size:.92rem}
+code{background:var(--code);padding:2px 6px;border-radius:6px;font-size:.92em}
+pre code{padding:0;background:none}
+.person{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.person img{width:104px;height:104px;border-radius:50%;border:3px solid var(--soft)}
+.person .who{flex:1;min-width:220px}
+.person .who h3{margin:0;font-size:1.35rem}
+.person .who p{margin:4px 0 0;color:var(--muted)}
+.links-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-top:20px}
+.link-card{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--surface);text-decoration:none;color:var(--fg);transition:border-color .15s,transform .15s}
+.link-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.link-card svg{width:28px;height:28px;flex:none}
+.link-card span{display:block;font-weight:600;line-height:1.2}
+.link-card small{display:block;color:var(--muted);font-size:.82rem;overflow-wrap:anywhere}
+details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px}
+summary{font-weight:600;cursor:pointer}
+details p{color:var(--muted);margin:10px 0 0}
+footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--muted);font-size:.92rem}
+.brand{display:inline-flex;align-items:center;gap:10px}
+.brand img{width:40px;height:40px;border-radius:10px;background:#fff}
+.madeby{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-top:4px}
+.madeby img{width:52px;height:52px;border-radius:12px;background:#fff;flex:none}
+.madeby .t{flex:1;min-width:200px;line-height:1.35}
+.madeby .t small{display:block;color:var(--muted);font-size:.85rem}
+.madeby .t strong{font-size:1.05rem}
+.madeby a.btn{padding:8px 14px;font-size:.92rem}
+.top-author{padding:8px 0 4px}
+.top-author h2{font-size:1.2rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px}
+.top-author .card{padding:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav><a class="brand" href="https://quantabyte.org"><img src="qb-logo.jpg" alt="QuantaByte logo" width="40" height="40">QuantaByte</a><div class="links"><a href="#install">Install</a><a href="#author">Author</a><a href="https://github.com/QuantabytePK/rdk-x5-ble-peripheral">GitHub</a></div></nav>
+<section id="author" class="top-author">
+  <h2>Made by QuantaByte</h2>
+  <div class="card">
+    <div class="person">
+      <img src="https://github.com/zohaibcodes9642.png?size=208" width="104" height="104" alt="Malik Zohaib Mustafa">
+      <div class="who">
+        <h3>Malik Zohaib Mustafa</h3>
+        <p>Founder of QuantaByte. Builds and publishes open source tools for the RDK X5 community.</p>
+      </div>
+    </div>
+    <div class="links-grid">
+      <a class="link-card" href="https://quantabyte.org/connect/malikzohaibmustafa" rel="me">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+        <div><span>Connect</span><small>quantabyte.org/connect</small></div></a>
+      <a class="link-card" href="https://www.linkedin.com/in/malikzohaibmustafa" rel="me">
+        <svg viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="#0A66C2"/><path fill="#fff" d="M7 10h2.5v7H7zM8.2 6.2a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8zM11 10h2.4v1c.4-.7 1.3-1.2 2.4-1.2 2.3 0 2.7 1.5 2.7 3.4V17H16v-3.4c0-.9 0-2-1.2-2s-1.4.9-1.4 1.9V17H11z"/></svg>
+        <div><span>LinkedIn</span><small>in/malikzohaibmustafa</small></div></a>
+      <a class="link-card" href="https://www.instagram.com/malikzohaibmustafa" rel="me">
+        <svg viewBox="0 0 24 24"><defs><linearGradient id="ig" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#F58529"/><stop offset=".5" stop-color="#DD2A7B"/><stop offset="1" stop-color="#8134AF"/></linearGradient></defs><rect width="24" height="24" rx="6" fill="url(#ig)"/><rect x="6" y="6" width="12" height="12" rx="4" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16.3" cy="7.7" r="1" fill="#fff"/></svg>
+        <div><span>Instagram</span><small>@malikzohaibmustafa</small></div></a>
+      <a class="link-card" href="https://github.com/zohaibcodes9642" rel="me">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5a10.5 10.5 0 0 0-3.3 20.5c.5.1.7-.2.7-.5v-1.8c-2.9.6-3.5-1.4-3.5-1.4-.5-1.2-1.2-1.5-1.2-1.5-1-.7 0-.6 0-.6 1 .1 1.6 1.1 1.6 1.1.9 1.6 2.5 1.1 3.1.9.1-.7.4-1.1.7-1.4-2.3-.3-4.8-1.2-4.8-5.2 0-1.1.4-2.1 1.1-2.8-.1-.3-.5-1.4.1-2.8 0 0 .9-.3 2.9 1.1a10 10 0 0 1 5.3 0c2-1.4 2.9-1.1 2.9-1.1.6 1.4.2 2.5.1 2.8.7.7 1.1 1.7 1.1 2.8 0 4-2.5 4.9-4.8 5.2.4.3.7 1 .7 2v2.9c0 .3.2.6.7.5A10.5 10.5 0 0 0 12 1.5z"/></svg>
+        <div><span>GitHub</span><small>zohaibcodes9642</small></div></a>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h3 style="font-size:1.25rem">QuantaByte</h3>
+    <p style="margin-top:6px">QuantaByte Private Limited builds software and hardware: from embedded vision on boards like the RDK X5 to apps and products. <em>Coding the Future Byte by Byte.</em></p>
+    <div class="links-grid">
+      <a class="link-card" href="https://quantabyte.org">
+        <svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#1f7a4d"/><text x="12" y="16.5" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="11" fill="#fff">QB</text></svg>
+        <div><span>Website</span><small>quantabyte.org</small></div></a>
+      <a class="link-card" href="https://www.linkedin.com/company/quantabyte.org">
+        <svg viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="#0A66C2"/><path fill="#fff" d="M7 10h2.5v7H7zM8.2 6.2a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8zM11 10h2.4v1c.4-.7 1.3-1.2 2.4-1.2 2.3 0 2.7 1.5 2.7 3.4V17H16v-3.4c0-.9 0-2-1.2-2s-1.4.9-1.4 1.9V17H11z"/></svg>
+        <div><span>LinkedIn</span><small>QuantaByte Pvt Ltd</small></div></a>
+      <a class="link-card" href="https://github.com/QuantabytePK">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5a10.5 10.5 0 0 0-3.3 20.5c.5.1.7-.2.7-.5v-1.8c-2.9.6-3.5-1.4-3.5-1.4-.5-1.2-1.2-1.5-1.2-1.5-1-.7 0-.6 0-.6 1 .1 1.6 1.1 1.6 1.1.9 1.6 2.5 1.1 3.1.9.1-.7.4-1.1.7-1.4-2.3-.3-4.8-1.2-4.8-5.2 0-1.1.4-2.1 1.1-2.8-.1-.3-.5-1.4.1-2.8 0 0 .9-.3 2.9 1.1a10 10 0 0 1 5.3 0c2-1.4 2.9-1.1 2.9-1.1.6 1.4.2 2.5.1 2.8.7.7 1.1 1.7 1.1 2.8 0 4-2.5 4.9-4.8 5.2.4.3.7 1 .7 2v2.9c0 .3.2.6.7.5A10.5 10.5 0 0 0 12 1.5z"/></svg>
+        <div><span>GitHub</span><small>QuantabytePK</small></div></a>
+    </div>
+  </div>
+</section>
+<header class="hero">
+  <span class="pill">OPEN SOURCE · GPL v2</span>
+  <h1>Let a phone talk to your RDK X5 over Bluetooth</h1>
+  <p class="lead">A small Python library that turns the RDK X5 into a Bluetooth Low Energy device. Phones can read values, subscribe to updates and send commands, with no Wi-Fi and no internet. Nothing to install: it uses what the RDK OS already ships.</p>
+  <div class="cta"><a class="btn primary" href="https://github.com/QuantabytePK/rdk-x5-ble-peripheral">View on GitHub</a><a class="btn" href="#start">Quick start</a></div>
+  <img src="og.png?v=2" width="1200" height="630" alt="An RDK X5 board talking to a phone over Bluetooth">
+</header>
+<section><h2>What you get</h2>
+<div class="grid">
+<div class="card"><h3>Read and notify</h3><p>Expose any value as a plain Python function, and push updates to subscribed phones.</p></div>
+<div class="card"><h3>Commands</h3><p>Phones write to a characteristic and your function runs.</p></div>
+<div class="card"><h3>Signed commands</h3><p>Only a phone holding the shared secret can trigger actions; recorded commands cannot be replayed.</p></div>
+<div class="card"><h3>Wi-Fi rescue example</h3><p>Shows the board's network and IP, and reconnects Wi-Fi on request.</p></div>
+</div></section>
+<section id="start"><h2>Quick start</h2>
+<pre><code>from rdk_ble import Peripheral, Characteristic
+
+p = Peripheral("My X5", service_uuid="7e5a0001-6264-4b10-8a6e-726478350001")
+temp = p.add(Characteristic("7e5a0002-6264-4b10-8a6e-726478350001",
+                            read=lambda: b"42 C", notify=True))
+p.start()
+temp.notify(b"43 C")</code></pre>
+<p>Full guide and the signed-command format are in the <a href="https://github.com/QuantabytePK/rdk-x5-ble-peripheral#readme">README</a>.</p></section>
+<section><h2>More for the RDK X5</h2>
+<div class="grid"><a class="card" style="text-decoration:none;color:inherit" href="https://quantabytepk.github.io/rdk-x5-imx708/"><h3>rdk-x5-imx708</h3><p>Raspberry Pi Camera Module 3 on the RDK X5.</p></a><a class="card" style="text-decoration:none;color:inherit" href="https://quantabytepk.github.io/rdk-x5-wifi-watchdog/"><h3>rdk-x5-wifi-watchdog</h3><p>Automatic recovery from RDK X5 Wi-Fi hangs.</p></a><a class="card" style="text-decoration:none;color:inherit" href="https://quantabytepk.github.io/rdk-x5-inmp441/"><h3>rdk-x5-inmp441</h3><p>An I2S microphone on the RDK X5.</p></a><a class="card" style="text-decoration:none;color:inherit" href="https://quantabytepk.github.io/rdk-x5-ds3231/"><h3>rdk-x5-ds3231</h3><p>The right time on the RDK X5 without internet.</p></a></div></section>
+</div>
+<footer><div class="wrap">© QuantaByte Private Limited. rdk-x5-ble-peripheral is open source under the GPL v2. RDK and D-Robotics belong to their owners; this project is not affiliated with them.</div></footer>
+</body></html>
